@@ -16,16 +16,16 @@
 - **Built With Tags:** `javascript`, `html5`, `css3`, `svg`, `openfda-api`, `nih-rxnorm`, `medlineplus-api`, `pwa`, `web-speech-api`, `nodejs`
 - **GitHub Repo URL:** `https://github.com/MXer120/medverity` *(flip Private -> Public before submitting)*
 - **Live Demo URL (after Pages/Vercel deploy):** `https://mxer120.github.io/medverity/`
-- **Demo Video Local Path (upload to YouTube Public/Unlisted, under 3:00):** `./demo/MedVerity_Demo_1080p.mp4`
+- **Demo Video Local Path (upload to YouTube Public/Unlisted — verified `1:48`, under `3:00` max):** `./demo/MedVerity_Demo_1080p.mp4`
 - **Gallery Screenshots to Upload:** `./screenshots/medverity-desktop.png`, `./screenshots/medverity-hidden-otc.png`, `./screenshots/medverity-schedule.png`
 
 ---
 
 ## Live Demo Deployment (1-Command, $0.00)
 
-**Option A — GitHub Pages (after making repo public — zero build step, serves directly from `main` `/`):**
+**Option A — GitHub Pages via included `.github/workflows/pages.yml` (after making repo public — stages clean `_site/` with `index.html`, `manifest.webmanifest`, `sw.js`, `src/`, `.nojekyll`):**
 ```bash
-gh api -X POST repos/MXer120/medverity/pages -f "source[branch]=main" -f "source[path]=/"
+gh api -X POST repos/MXer120/medverity/pages -f build_type=workflow && gh workflow run pages.yml -R MXer120/medverity
 ```
 
 **Option B — Vercel (instant HTTPS URL):**

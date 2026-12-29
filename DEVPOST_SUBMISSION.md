@@ -12,9 +12,9 @@
 - **Tagline (max 60 chars):** `Zero-hallucination medication verifier & myth fact-checker` *(58 chars)*
 - **Track:** `Health Education & Misinformation`
 - **Built With:** `javascript`, `html5`, `css3`, `svg`, `openfda-api`, `nih-rxnorm`, `medlineplus-api`, `pwa`, `web-speech-api`, `nodejs`
-- **Public Code Repository URL:** *(Push `medverity/` to a fresh public GitHub repo created during Dec 27, 2026 – Jan 2, 2027 — e.g. `https://github.com/<your-username>/medverity`)*
-- **Live Demo URL (Optional but Huge Bonus):** Enable free **GitHub Pages** on `main` branch (`/`) — zero cost, instant clickable live app for judges!
-- **Demo Video URL:** YouTube video (**target 2:45** — safely under both Devpost's 3:00 max and `hackthecure.world`'s 3:30 max!)
+- **Public Code Repository URL:** `https://github.com/MXer120/medverity` *(flip Private -> Public on GitHub right before submitting)*
+- **Live Demo URL (Optional but Huge Bonus):** `https://mxer120.github.io/medverity/` *(deployed via `.github/workflows/pages.yml` — zero cost, instant clickable live app for judges!)*
+- **Demo Video URL:** Upload `./demo/MedVerity_Demo_1080p.mp4` (`1:48`, 1080p — safely under both Devpost's `3:00` max and `hackthecure.world`'s `3:30` max) to YouTube as Public/Unlisted!
 
 ---
 

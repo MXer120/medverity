@@ -572,7 +572,7 @@ function renderCareCard(analysis) {
     .join('');
 
   sheet.innerHTML = `
-    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;border-bottom:2px solid var(--ink);padding-bottom:12px;flex-wrap:wrap;">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;border-bottom:1px solid var(--border-strong);padding-bottom:12px;flex-wrap:wrap;">
       <div>
         <h2 style="margin:0;font-size:1.3rem;">MedVerity · Patient Medication Safety Card</h2>
         <div class="meta-muted">Verified with NIH RxNorm, WHO ATC, OpenFDA SPL, &amp; MedlinePlus · ${escapeHtml(nowStr)}</div>
