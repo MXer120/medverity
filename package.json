@@ -1,0 +1,24 @@
+{
+  "name": "medverity",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "MedVerity — Zero-Hallucination Medication Safety, Interaction & Plain-Language Clinical Evidence Verifier powered by live NIH RxNorm, OpenFDA, and MedlinePlus APIs.",
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test tests/clinicalEngine.test.mjs tests/apiIntegration.test.mjs",
+    "test:unit": "node --test tests/clinicalEngine.test.mjs",
+    "test:api": "node --test tests/apiIntegration.test.mjs",
+    "test:smoke": "node tests/uiSmoke.mjs"
+  },
+  "keywords": [
+    "global-health",
+    "medication-safety",
+    "health-literacy",
+    "openfda",
+    "rxnorm",
+    "medlineplus",
+    "pharmacovigilance"
+  ],
+  "license": "MIT"
+}

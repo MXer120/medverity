@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en" data-contrast="normal" data-text="normal">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="MedVerity — Zero-hallucination medication safety verifier, viral health myth fact-checker, and conflict-free 24h adherence companion powered by live NIH RxNorm, OpenFDA, and MedlinePlus APIs." />
+  <meta name="theme-color" content="#0d9488" />
+  <title>MedVerity — Medication Safety & Clinical Evidence Verifier</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="stylesheet" href="./src/styles/app.css" />
+</head>
+<body>
+  <header class="topbar" role="banner">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round">
+            <path d="M12 4v16M4 12h16" />
+          </svg>
+        </div>
+        <div>
+          <div class="brand-name">MedVerity</div>
+          <div class="brand-sub" data-i18n="brandSub">Clinical Evidence Verifier</div>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" role="tablist" aria-label="Main workspace">
+        <button class="nav-tab" role="tab" id="nav-verify" data-tab="verify" aria-selected="true" aria-controls="tab-verify">
+          <span data-i18n="tabVerify">Safety Verifier</span>
+        </button>
+        <button class="nav-tab" role="tab" id="nav-myths" data-tab="myths" aria-selected="false" aria-controls="tab-myths">
+          <span data-i18n="tabMyths">Myth Checker</span>
+        </button>
+        <button class="nav-tab" role="tab" id="nav-schedule" data-tab="schedule" aria-selected="false" aria-controls="tab-schedule">
+          <span data-i18n="tabSchedule">24h Schedule</span>
+        </button>
+        <button class="nav-tab" role="tab" id="nav-carecard" data-tab="carecard" aria-selected="false" aria-controls="tab-carecard">
+          <span data-i18n="tabCareCard">Doctor Card</span>
+        </button>
+      </nav>
+
+      <div class="topbar-tools">
+        <label class="sr-only" for="langSelect">Language</label>
+        <select id="langSelect" class="lang-select" aria-label="Language selector">
+          <option value="en">EN · English</option>
+          <option value="es">ES · Español</option>
+          <option value="de">DE · Deutsch</option>
+          <option value="fr">FR · Français</option>
+        </select>
+        <button id="contrastBtn" class="tool-btn" type="button" aria-pressed="false" data-i18n="contrastBtn">High Contrast</button>
+        <button id="largeTextBtn" class="tool-btn" type="button" aria-pressed="false" data-i18n="largeTextBtn">Large Text</button>
+        <button id="readAloudBtn" class="tool-btn" type="button" aria-pressed="false" data-i18n="readAloudBtn">Read Aloud</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="page-shell" role="main">
+    <section class="medical-banner" aria-label="Evidence provenance and disclaimer">
+      <div class="banner-left">
+        <span class="dot dot-clear" aria-hidden="true"></span>
+        <span data-i18n="disclaimerBanner">Educational verification tool powered by NIH &amp; FDA public data — not medical advice. Never stop prescribed medication without consulting your clinician.</span>
+      </div>
+      <div id="apiStatusBadge" class="api-status-badge" aria-live="polite">
+        <span class="dot dot-live"></span>
+        <span id="apiStatusText">Ready · Local + NIH/FDA</span>
+      </div>
+    </section>
+
+    <!-- KPI Strip: Concise 1-3 word labels + numeric figures -->
+    <section class="kpi-grid" aria-label="Regimen safety summary">
+      <article class="kpi-card">
+        <div class="kpi-top">
+          <span class="kpi-label" data-i18n="kpiMeds">Active Items</span>
+          <span class="dot dot-clear"></span>
+        </div>
+        <div class="kpi-value" id="kpiMedsVal">0</div>
+        <div class="kpi-sub" id="kpiMedsSub">RxNorm normalized</div>
+      </article>
+      <article class="kpi-card">
+        <div class="kpi-top">
+          <span class="kpi-label" data-i18n="kpiMajor">Major Risks</span>
+          <span class="dot dot-major"></span>
+        </div>
+        <div class="kpi-value" id="kpiMajorVal">0</div>
+        <div class="kpi-sub" id="kpiMajorSub">0 moderate</div>
+      </article>
+      <article class="kpi-card">
+        <div class="kpi-top">
+          <span class="kpi-label" data-i18n="kpiTiming">Timing Clashes</span>
+          <span class="dot dot-timing"></span>
+        </div>
+        <div class="kpi-value" id="kpiTimingVal">0</div>
+        <div class="kpi-sub" id="kpiTimingSub">Auto-spaced 24h</div>
+      </article>
+      <article class="kpi-card">
+        <div class="kpi-top">
+          <span class="kpi-label" data-i18n="kpiReadability">Reading Drop</span>
+          <span class="dot dot-clear"></span>
+        </div>
+        <div class="kpi-value" id="kpiReadVal">—</div>
+        <div class="kpi-sub" id="kpiReadSub">Flesch-Kincaid</div>
+      </article>
+      <article class="kpi-card">
+        <div class="kpi-top">
+          <span class="kpi-label" data-i18n="kpiSources">Live Gov APIs</span>
+          <span class="dot dot-live"></span>
+        </div>
+        <div class="kpi-value" id="kpiSourcesVal">0/6</div>
+        <div class="kpi-sub" id="kpiSourcesSub">Zero-hallucination</div>
+      </article>
+    </section>
+
+    <!-- TAB 1: SAFETY VERIFIER -->
+    <section id="tab-verify" class="tab-panel active" role="tabpanel" aria-labelledby="nav-verify">
+      <div class="workspace-grid">
+        <!-- Left Column: Input, Presets, Graph, FAERS -->
+        <div class="stack-col">
+          <div class="card">
+            <div class="card-head">
+              <h2 class="card-title" data-i18n="addMedLabel">Add Medication</h2>
+              <div style="display:flex;gap:6px;">
+                <button id="verifyLiveBtn" class="btn btn-primary btn-sm" type="button" data-i18n="verifyBtn">Verify Live</button>
+                <button id="clearRegimenBtn" class="btn btn-sm" type="button" data-i18n="clearBtn">Clear</button>
+              </div>
+            </div>
+
+            <form id="addDrugForm" class="input-row" autocomplete="off">
+              <div class="search-wrap">
+                <label class="sr-only" for="drugInput">Medication name</label>
+                <input
+                  id="drugInput"
+                  class="text-input"
+                  type="text"
+                  placeholder="Search generic, brand, or OTC (e.g. Warfarin, Advil, NyQuil, Grapefruit)..."
+                  aria-autocomplete="list"
+                  aria-controls="drugAutocomplete"
+                />
+                <div id="drugAutocomplete" class="autocomplete-list" role="listbox"></div>
+              </div>
+              <button class="btn btn-primary" type="submit" data-i18n="addBtn">Add</button>
+            </form>
+
+            <div class="sub-bar">
+              <span class="section-mini-label" data-i18n="ageLabel">Patient Group</span>
+              <div class="segmented" role="group" aria-label="Patient age or clinical group">
+                <button type="button" class="seg-btn" data-age="adult" aria-pressed="true" data-i18n="ageAdult">Adult</button>
+                <button type="button" class="seg-btn" data-age="senior" aria-pressed="false" data-i18n="ageSenior">Senior 65+</button>
+                <button type="button" class="seg-btn" data-age="teen_adult" aria-pressed="false" data-i18n="ageTeen">Youth 13–18</button>
+                <button type="button" class="seg-btn" data-age="pregnant" aria-pressed="false" data-i18n="agePregnant">Pregnancy</button>
+              </div>
+            </div>
+
+            <div id="activeMedChips" class="med-chip-list" aria-live="polite"></div>
+            <div id="comboExpansionBox"></div>
+
+            <div style="margin-top:14px;">
+              <div class="section-mini-label" data-i18n="presetsLabel">Clinical Cases</div>
+              <div id="presetGrid" class="preset-grid"></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h2 class="card-title" data-i18n="networkTitle">Interaction Graph</h2>
+              <span class="pill pill-muted">Click edge to inspect</span>
+            </div>
+            <div id="networkContainer"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h2 class="card-title" data-i18n="faersTitle">FDA FAERS Signal</h2>
+              <span class="pill pill-info">Live Pharmacovigilance</span>
+            </div>
+            <div id="faersContainer"></div>
+          </div>
+        </div>
+
+        <!-- Right Column: Findings, Population Flags, Recalls, Plain-Language Monographs -->
+        <div class="stack-col">
+          <div class="card">
+            <div class="card-head">
+              <h2 class="card-title" data-i18n="findingsTitle">Verified Findings</h2>
+              <span id="overallStatusPill" class="pill pill-clear">Clear</span>
+            </div>
+            <div id="findingsContainer" class="findings-list" aria-live="polite"></div>
+            <div id="populationAlertsContainer" style="margin-top:12px;"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h2 class="card-title" data-i18n="monographsTitle">Plain-Language Guides</h2>
+              <span class="pill pill-clear">NIH MedlinePlus + SPL</span>
+            </div>
+            <div id="readabilityContainer"></div>
+            <div id="monographsContainer" class="monograph-list"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h2 class="card-title" data-i18n="recallsTitle">FDA Recall Check</h2>
+              <span id="recallCountPill" class="pill pill-muted">0 notices</span>
+            </div>
+            <div id="recallsContainer"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: HEALTH MYTH & MISINFORMATION FACT-CHECKER -->
+    <section id="tab-myths" class="tab-panel" role="tabpanel" aria-labelledby="nav-myths">
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title" data-i18n="mythInputLabel">Check Claim</h2>
+          <span class="pill pill-clear">Zero-Hallucination · FDA / NIH / WHO</span>
+        </div>
+        <form id="mythForm" class="input-row" autocomplete="off">
+          <label class="sr-only" for="mythInput">Health or medication claim to verify</label>
+          <input
+            id="mythInput"
+            class="text-input"
+            type="text"
+            placeholder='Type or paste a medication claim (e.g., "Can I take ibuprofen with warfarin?")...'
+          />
+          <button class="btn btn-primary" type="submit" data-i18n="mythCheckBtn">Fact-Check</button>
+        </form>
+        <div id="mythResultContainer" aria-live="polite"></div>
+      </div>
+
+      <div class="card" style="margin-top:16px;">
+        <div class="card-head">
+          <h2 class="card-title" data-i18n="mythLibraryTitle">Common Viral Myths</h2>
+          <span class="pill pill-muted">12 verified claims</span>
+        </div>
+        <div id="mythLibraryGrid" class="myth-grid"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: CONFLICT-FREE 24H SCHEDULE -->
+    <section id="tab-schedule" class="tab-panel" role="tabpanel" aria-labelledby="nav-schedule">
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title" data-i18n="scheduleTitle">Conflict-Free 24h Schedule</h2>
+          <button id="resetAdherenceBtn" class="btn btn-sm" type="button">Reset Today</button>
+        </div>
+        <div id="adherenceBar" class="adherence-bar"></div>
+        <div id="spacingResolutionsBox"></div>
+        <div id="scheduleGrid" class="schedule-grid"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: PRINTABLE DOCTOR & PHARMACIST SAFETY CARD -->
+    <section id="tab-carecard" class="tab-panel" role="tabpanel" aria-labelledby="nav-carecard">
+      <div class="card no-print" style="margin-bottom:14px;">
+        <div class="card-head" style="margin-bottom:0;">
+          <h2 class="card-title" data-i18n="careCardTitle">Printable Bilingual Safety Card</h2>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button id="printCardBtn" class="btn btn-primary btn-sm" type="button" data-i18n="printCardBtn">Print Card</button>
+            <button id="copyShareBtn" class="btn btn-sm" type="button">Copy Share Link</button>
+            <button id="exportJsonBtn" class="btn btn-sm" type="button">Export JSON</button>
+          </div>
+        </div>
+      </div>
+      <div id="careCardSheet" class="care-card-sheet"></div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="./src/ui/app.js"></script>
+</body>
+</html>
